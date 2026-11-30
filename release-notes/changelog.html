@@ -1,0 +1,243 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Changelog &mdash; Binmap 1.2.1 (release-notes branch) documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=faeee089"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="binmap" href="binmap.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            Binmap
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="binmap.html">binmap</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Changelog</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#unreleased">2.0.0 (unreleased)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#upgrading-from-1-2-1">Upgrading from 1.2.1</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#added">Added</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#fixed">Fixed</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Binmap</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Changelog</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/changelog.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="changelog">
+<h1>Changelog<a class="headerlink" href="#changelog" title="Link to this heading"></a></h1>
+<p>What changed in each binmap release. Earlier releases are listed as
+<a class="reference external" href="https://github.com/HeMan/binmap/tags">tags on GitHub</a>.</p>
+<section id="unreleased">
+<h2>2.0.0 (unreleased)<a class="headerlink" href="#unreleased" title="Link to this heading"></a></h2>
+<p>binmap 2.0 checks every value as soon as it’s assigned, and rejects values that
+1.x accepted, cut short or only failed on later. It raises its own exceptions,
+works with type checkers and editors, and supports Python 3.11 to 3.15.</p>
+<section id="upgrading-from-1-2-1">
+<h3>Upgrading from 1.2.1<a class="headerlink" href="#upgrading-from-1-2-1" title="Link to this heading"></a></h3>
+<p><strong>Python 3.11 or newer is required.</strong> Python 3.8, 3.9 and 3.10 are no longer
+supported; pip keeps installing 1.2.1 there. 1.2.1 itself fails on Python 3.14
+and newer.</p>
+<p><strong>Values are checked when they’re assigned</strong>: in the constructor, by assignment
+and while parsing. A value that’s rejected leaves the field unchanged. These
+values raise now:</p>
+<ul class="simple">
+<li><p>A number that doesn’t fit the field with the class’s byte order, such as
+<code class="docutils literal notranslate"><span class="pre">2**40</span></code> in a <code class="docutils literal notranslate"><span class="pre">long</span></code> field. 1.x checked against the native size, so the
+error only came from <code class="docutils literal notranslate"><span class="pre">bytes()</span></code>.</p></li>
+<li><p>Anything but <code class="docutils literal notranslate"><span class="pre">True</span></code>, <code class="docutils literal notranslate"><span class="pre">False</span></code>, <code class="docutils literal notranslate"><span class="pre">0</span></code> or <code class="docutils literal notranslate"><span class="pre">1</span></code> in a <code class="docutils literal notranslate"><span class="pre">boolean</span></code> field. 1.x
+packed the truth value of anything.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">string</span></code> or <code class="docutils literal notranslate"><span class="pre">pascalstring</span></code> value longer than the field holds. 1.x cut it
+short silently; slice the value yourself if you relied on that. A default
+that’s too long now fails when the class is defined.</p></li>
+<li><p>An attribute that isn’t a field, such as a misspelled one. 1.x added it, and
+<code class="docutils literal notranslate"><span class="pre">bytes()</span></code> then failed with <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>. Properties still work.</p></li>
+<li><p>A float in an enum field, or a name that isn’t one of the enum’s members.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">byteorder</span></code> other than <code class="docutils literal notranslate"><span class="pre">&quot;&#64;&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;=&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;&lt;&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;&gt;&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;!&quot;</span></code>,
+when the class is defined.</p></li>
+</ul>
+<p><strong>binmap raises its own exceptions.</strong> Each derives from <code class="docutils literal notranslate"><span class="pre">BinmapError</span></code> and from
+the built-in exceptions binmap raised before:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">BinmapValueError</span></code>, also a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> and a <code class="docutils literal notranslate"><span class="pre">struct.error</span></code>: a value
+that doesn’t fit its field, or data that doesn’t match the class.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">BinmapTypeError</span></code>, also a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> and a <code class="docutils literal notranslate"><span class="pre">struct.error</span></code>: a value of
+the wrong type, or a class definition binmap can’t use.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">BinmapAttributeError</span></code>, also an <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>: an attribute that isn’t
+a field, setting a constant, autolength or calculated field, or reading
+padding.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">binmap</span><span class="w"> </span><span class="kn">import</span> <span class="n">BinmapDataclass</span><span class="p">,</span> <span class="n">BinmapError</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">binmap.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">unsignedchar</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Reading</span><span class="p">(</span><span class="n">BinmapDataclass</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">hum</span><span class="p">:</span> <span class="n">unsignedchar</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">Reading</span><span class="p">(</span><span class="n">hum</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">except</span> <span class="n">BinmapError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="go">BinmapValueError</span>
+</pre></div>
+</div>
+<p>Code that catches <code class="docutils literal notranslate"><span class="pre">struct.error</span></code>, <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> or
+<code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> keeps working, except in three cases:</p>
+<ul class="simple">
+<li><p>An enum name that isn’t a member raised <code class="docutils literal notranslate"><span class="pre">KeyError</span></code>. It now raises
+<code class="docutils literal notranslate"><span class="pre">BinmapValueError</span></code>.</p></li>
+<li><p>A field type binmap can’t pack raised <code class="docutils literal notranslate"><span class="pre">KeyError</span></code> when the class was defined.
+It now raises <code class="docutils literal notranslate"><span class="pre">BinmapTypeError</span></code>.</p></li>
+<li><p>Two <code class="docutils literal notranslate"><span class="pre">calculatedfield(last=True)</span></code> fields in one class raised <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.
+They now raise <code class="docutils literal notranslate"><span class="pre">BinmapTypeError</span></code>.</p></li>
+</ul>
+<p>The messages are new as well: they name the field and the values involved.
+Update code that compares message text.</p>
+<p><strong>A pascalstring without a default starts empty.</strong> 1.x gave it <code class="docutils literal notranslate"><span class="pre">length</span></code> zero
+bytes, cut to <code class="docutils literal notranslate"><span class="pre">length</span> <span class="pre">-</span> <span class="pre">1</span></code> when packed, so packed records differ. To keep the
+bytes 1.x produced, give that default:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">binmap</span><span class="w"> </span><span class="kn">import</span> <span class="n">BinmapDataclass</span><span class="p">,</span> <span class="n">stringfield</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">binmap.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">pascalstring</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Name</span><span class="p">(</span><span class="n">BinmapDataclass</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">name</span><span class="p">:</span> <span class="n">pascalstring</span> <span class="o">=</span> <span class="n">stringfield</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bytes</span><span class="p">(</span><span class="n">Name</span><span class="p">())</span>
+<span class="go">b'\x00\x00\x00\x00'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">OldName</span><span class="p">(</span><span class="n">BinmapDataclass</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">name</span><span class="p">:</span> <span class="n">pascalstring</span> <span class="o">=</span> <span class="n">stringfield</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="sa">b</span><span class="s2">"</span><span class="se">\x00\x00\x00</span><span class="s2">"</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bytes</span><span class="p">(</span><span class="n">OldName</span><span class="p">())</span>
+<span class="go">b'\x03\x00\x00\x00'</span>
+</pre></div>
+</div>
+<p><strong>The types in binmap.types are Annotated aliases instead of NewType objects.</strong>
+Type checkers now accept <code class="docutils literal notranslate"><span class="pre">temp:</span> <span class="pre">unsignedchar</span> <span class="pre">=</span> <span class="pre">0</span></code>. At runtime, calling a type
+converts to its Python type, so <code class="docutils literal notranslate"><span class="pre">double(1)</span></code> returns <code class="docutils literal notranslate"><span class="pre">1.0</span></code>, where 1.x
+returned <code class="docutils literal notranslate"><span class="pre">1</span></code>. <code class="docutils literal notranslate"><span class="pre">char</span></code> is now typed as <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, which is what it holds; 1.x
+typed it as <code class="docutils literal notranslate"><span class="pre">int</span></code>.</p>
+<p><strong>binmap.datatypemapping is gone.</strong> binmap now reads a field’s format from the
+<code class="docutils literal notranslate"><span class="pre">StructCode</span></code> in its type, which also lets you define your own types, such as
+<code class="docutils literal notranslate"><span class="pre">Annotated[int,</span> <span class="pre">StructCode(&quot;H&quot;)]</span></code>.</p>
+</section>
+<section id="added">
+<h3>Added<a class="headerlink" href="#added" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>The exceptions <code class="docutils literal notranslate"><span class="pre">BinmapError</span></code>, <code class="docutils literal notranslate"><span class="pre">BinmapValueError</span></code>, <code class="docutils literal notranslate"><span class="pre">BinmapTypeError</span></code> and
+<code class="docutils literal notranslate"><span class="pre">BinmapAttributeError</span></code>.</p></li>
+<li><p>Support for type checkers and editors. binmap ships <code class="docutils literal notranslate"><span class="pre">py.typed</span></code>, and mypy,
+pyright and VS Code’s Pylance know each record class’s constructor and field
+types. The field functions are typed as the value their field holds, so
+<code class="docutils literal notranslate"><span class="pre">name:</span> <span class="pre">string</span> <span class="pre">=</span> <span class="pre">stringfield(8)</span></code> type-checks.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">binmap.types.StructCode</span></code>, for defining your own types.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bytes</span></code> as a field type, used with <code class="docutils literal notranslate"><span class="pre">stringfield()</span></code> like <code class="docutils literal notranslate"><span class="pre">string</span></code>.</p></li>
+<li><p>Support for Python 3.14 and 3.15.</p></li>
+<li><p>An <a class="reference external" href="https://agentskills.io/">Agent Skill</a> that teaches AI coding assistants
+to use binmap: <code class="docutils literal notranslate"><span class="pre">npx</span> <span class="pre">skills</span> <span class="pre">add</span> <span class="pre">HeMan/binmap</span></code>.</p></li>
+<li><p>Docstrings with examples for the <code class="docutils literal notranslate"><span class="pre">binmap</span></code> module and <code class="docutils literal notranslate"><span class="pre">BinmapDataclass</span></code>,
+which <code class="docutils literal notranslate"><span class="pre">help()</span></code> and editors show.</p></li>
+</ul>
+</section>
+<section id="fixed">
+<h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Setting an enum field to a member’s name stores the member. 1.x stored the
+name, and <code class="docutils literal notranslate"><span class="pre">bytes()</span></code> failed.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dataclasses.asdict()</span></code>, <code class="docutils literal notranslate"><span class="pre">astuple()</span></code>, <code class="docutils literal notranslate"><span class="pre">replace()</span></code> and <code class="docutils literal notranslate"><span class="pre">==</span></code> work on
+classes with padding. They leave padding out, so records that differ only in
+their padding bytes compare equal.</p></li>
+<li><p>Parsing is all-or-nothing: if the data is rejected, the instance keeps its
+previous values.</p></li>
+<li><p>A calculated field is checked against parsed data after all other fields are
+set, so its function can read fields that come after it.</p></li>
+<li><p>Installing binmap no longer installs a top-level <code class="docutils literal notranslate"><span class="pre">tests</span></code> package.</p></li>
+<li><p>The documentation on Read the Docs is current again, and covers string fields.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="binmap.html" class="btn btn-neutral float-left" title="binmap" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2020, Jimmy Hedman.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
