@@ -458,17 +458,22 @@ binmap ships type hints (`py.typed`).
 
 ## Releases 1.2.1 and older
 
-On PyPI, 1.2.1 is the latest release until 2.0 is published. If
-`hasattr(binmap, "BinmapError")` is false, the installed release differs from
-everything above:
+If `hasattr(binmap, "BinmapError")` is false, binmap 1.2.1 or older is installed,
+and it differs from everything above:
 
 - **Python 3.14 and newer aren't supported.**
 - **Errors:** there's no `BinmapError`. Bad values raise `struct.error`, and invalid
   data, enum names and classes raise `ValueError` or `KeyError`.
-- **Unknown attributes:** assigning one is silently accepted.
-- **Strings:** values that are too long are silently cut.
+- **Unknown attributes:** assigning one is silently accepted, and `bytes()` then
+  fails.
+- **Strings:** values that are too long are silently cut. A `pascalstring` without
+  a default isn't empty: it packs with a length of `length - 1`, not 0.
 - **Types:** they're `NewType`s, so type checkers reject `temp: unsignedchar = 0`.
   There's no `StructCode`, so you can't define your own types.
 - **Enums:** setting an enum field by name stores the string, and `bytes()` then
   fails. Use members or numbers.
 - **Padding:** `asdict()` and `astuple()` fail on classes with padding.
+
+Suggest upgrading to 2.0 with `pip install --upgrade binmap` (it needs Python 3.11
+or newer). The changelog lists what changes:
+https://binmap.readthedocs.io/en/latest/changelog.html#upgrading-from-1-2-1
