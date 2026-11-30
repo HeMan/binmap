@@ -1,15 +1,24 @@
-# This workflows will upload a Python Package using Twine when a release is created
-# For more information see: https://help.github.com/en/actions/language-and-framework-guides/using-python-with-github-actions#publishing-to-package-registries
+# Releases binmap when a version tag (vX.Y.Z, made by bump2version) is pushed:
+# runs the tests, builds the sdist and the wheel, uploads them to PyPI and creates
+# the GitHub release.
+#
+# Uploads use PyPI's Trusted Publishing, so there is no API token. PyPI must trust
+# this workflow: on pypi.org, binmap's Settings > Publishing lists a GitHub
+# publisher for owner HeMan, repository binmap, workflow pythondist.yml and
+# environment pypi.
 
 name: Upload Python Package
 
 on:
   push:
     tags:
-      - '*'
+      - 'v*'
+
+permissions:
+  contents: read
 
 jobs:
-  deploy:
+  build:
 
     runs-on: ubuntu-latest
 
@@ -20,16 +29,69 @@ jobs:
       with:
         python-version: '3.x'
 
-    - name: Install setuptools
+    - name: Install build and test tools
       run: |
-        pip install setuptools
+        pip install build pytest setuptools
 
-    - name: Build package
+    # Among other things, the tests check that the changelog's newest entry is
+    # the version being released.
+    - name: Test
       run: |
-        python setup.py sdist
+        python -m pytest -v
 
-    - name: Publish package
-      uses: pypa/gh-action-pypi-publish@v1.14.3
+    - name: Build sdist and wheel
+      run: |
+        python -m build
+
+    - uses: actions/upload-artifact@v7
       with:
-        user: __token__
-        password: ${{ secrets.pypi }}
+        name: dist
+        path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/binmap/
+    permissions:
+      id-token: write  # Trusted Publishing proves to PyPI which workflow uploads
+
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: dist
+        path: dist/
+
+    - name: Publish to PyPI
+      uses: pypa/gh-action-pypi-publish@v1.14.3
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0  # all tags, to find the previous release
+
+    - uses: actions/download-artifact@v8
+      with:
+        name: dist
+        path: dist/
+
+    # The notes link to the changelog, followed by the pull requests merged since
+    # the previous version tag.
+    - name: Create the GitHub release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ github.ref_name }}
+      run: |
+        previous=$(git describe --tags --abbrev=0 --match 'v*' "$TAG^" 2>/dev/null || true)
+        gh release create "$TAG" dist/* \
+          --title "binmap ${TAG#v}" \
+          --notes "What changed, and how to upgrade: [CHANGELOG.rst](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/CHANGELOG.rst)" \
+          --generate-notes \
+          ${previous:+--notes-start-tag "$previous"}
