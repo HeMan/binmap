@@ -1,4 +1,54 @@
 # pyright: strict
+r"""
+Binary record layouts declared as dataclasses.
+
+Subclass :class:`BinmapDataclass` and give each field a type from
+:mod:`binmap.types`. The type chooses the field's :mod:`struct` format, and the
+fields are packed in the order they're declared. ``bytes(obj)`` packs a record
+and ``Cls(data)`` parses one:
+
+>>> from binmap import BinmapDataclass, calculatedfield, constant
+>>> from binmap.types import signedchar, unsignedchar, unsignedshort
+>>> class Reading(BinmapDataclass, byteorder="<"):
+...     magic: unsignedshort = constant(0xBEEF)
+...     temp: signedchar = 0
+...     hum: unsignedchar = 0
+...
+...     def chk(self) -> int:
+...         return (self.temp + self.hum) & 0xFF
+...
+...     checksum: unsignedchar = calculatedfield(chk)
+...
+>>> bytes(Reading(temp=-20, hum=15))
+b'\xef\xbe\xec\x0f\xfb'
+>>> Reading(b"\xef\xbe\xec\x0f\xfb")
+Reading(magic=48879, temp=-20, hum=15, checksum=251)
+
+:class:`BinmapDataclass` describes the rules a record class follows.
+
+Field functions set up fields that need more than a default value:
+
+- :func:`constant`: a fixed value, checked when parsing.
+- :func:`padding`: unused bytes, packed as zeros and skipped when parsing.
+- :func:`autolength`: the size of the record in bytes, plus an optional offset.
+- :func:`stringfield`: the size in bytes of a ``string`` or ``pascalstring``
+  field. Their values are ``bytes``.
+- :func:`enumfield`: a value from an :class:`~enum.IntEnum` or
+  :class:`~enum.IntFlag`.
+- :func:`calculatedfield`: a value computed by a method, such as a checksum.
+
+:mod:`binmap.types` has one type per struct format character (``unsignedchar``,
+``short``, ``double``, ``string``...), and :mod:`binmap.st` has single-letter
+names for them (``st.B``, ``st.h``, ``st.d``, ``st.s``...). Plain ``int``,
+``float`` and ``bool`` work too, and so does ``bytes`` with a
+:func:`stringfield`.
+
+Every exception binmap raises is a :class:`BinmapError`:
+:class:`BinmapValueError` (also a :class:`ValueError`), :class:`BinmapTypeError`
+(also a :class:`TypeError`) or :class:`BinmapAttributeError` (also an
+:class:`AttributeError`).
+"""
+
 import dataclasses
 import operator
 import struct
@@ -448,8 +498,64 @@ class _FieldsWithoutPaddingOnInstances:
 @dataclass_transform(field_specifiers=(constant, autolength))
 @dataclasses.dataclass
 class BinmapDataclass:
-    """
-    Dataclass that does the converting to and from binary data
+    r"""
+    Base class for binary records. Every subclass is a dataclass whose fields
+    are packed with :mod:`struct`.
+
+    - Subclassing makes the class a dataclass, so don't add ``@dataclass``.
+    - Give every field a default: ``= 0``, or one of the field functions
+      (:func:`constant`, :func:`padding`, :func:`autolength`,
+      :func:`stringfield`, :func:`enumfield`, :func:`calculatedfield`).
+    - Declaration order is wire order, and inherited fields come first. No
+      alignment padding is added, except with ``byteorder="@"``.
+    - The ``byteorder`` class keyword sets the byte order:
+
+      - ``">"`` (the default) or ``"!"``: big-endian, standard sizes.
+      - ``"<"``: little-endian, standard sizes.
+      - ``"="``: native order, standard sizes.
+      - ``"@"``: native order, sizes and alignment, like C structs.
+
+      :mod:`struct` itself defaults to ``"@"``, so give ``byteorder`` when you
+      port a struct format string.
+    - ``bytes(obj)`` packs a record. ``Cls(data)`` parses ``bytes``,
+      ``bytearray`` or ``memoryview`` into a new instance; the data is the only
+      positional argument, so set fields with keyword arguments.
+      ``obj.frombytes(data)`` parses into an existing instance. The data must
+      be exactly the size of the record, ``len(bytes(Cls()))``.
+    - Values are checked when they're assigned: in the constructor, by
+      assignment and while parsing. A value that can't be packed raises
+      :class:`BinmapTypeError` or :class:`BinmapValueError` at once, and the
+      field keeps its old value.
+    - Only fields can be assigned. Any other name raises
+      :class:`BinmapAttributeError`, so a typo can't silently add an attribute.
+    - Instances are ordinary dataclasses: ``repr``, ``==``,
+      :func:`dataclasses.asdict`, :func:`~dataclasses.astuple`,
+      :func:`~dataclasses.replace`, :mod:`copy` and :mod:`pickle` work. Padding
+      is left out, since it holds no value.
+
+    >>> from binmap import BinmapDataclass
+    >>> from binmap.types import unsignedchar, unsignedshort
+    >>> class Header(BinmapDataclass):
+    ...     version: unsignedchar = 1
+    ...     length: unsignedshort = 0
+    ...
+    >>> bytes(Header(length=513))
+    b'\x01\x02\x01'
+    >>> header = Header(b"\x02\x00\x10")
+    >>> header
+    Header(version=2, length=16)
+    >>> header.length = "16"
+    Traceback (most recent call last):
+    ...
+    binmap.BinmapTypeError: length needs an int, got str
+    >>> header.size = 16
+    Traceback (most recent call last):
+    ...
+    binmap.BinmapAttributeError: Header has no field 'size'
+    >>> header.frombytes(b"\x02\x00")
+    Traceback (most recent call last):
+    ...
+    binmap.BinmapValueError: Header needs 3 bytes of data, got 2
     """
 
     # Name-mangled on purpose: it can't clash with a subclass's fields, and type
