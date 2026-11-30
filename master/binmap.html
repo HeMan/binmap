@@ -97,6 +97,50 @@
              
   <section id="module-binmap">
 <span id="binmap"></span><h1>binmap<a class="headerlink" href="#module-binmap" title="Link to this heading"></a></h1>
+<p>Binary record layouts declared as dataclasses.</p>
+<p>Subclass <a class="reference internal" href="#binmap.BinmapDataclass" title="binmap.BinmapDataclass"><code class="xref py py-class docutils literal notranslate"><span class="pre">BinmapDataclass</span></code></a> and give each field a type from
+<code class="xref py py-mod docutils literal notranslate"><span class="pre">binmap.types</span></code>. The type chooses the field’s <code class="xref py py-mod docutils literal notranslate"><span class="pre">struct</span></code> format, and the
+fields are packed in the order they’re declared. <code class="docutils literal notranslate"><span class="pre">bytes(obj)</span></code> packs a record
+and <code class="docutils literal notranslate"><span class="pre">Cls(data)</span></code> parses one:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">binmap</span><span class="w"> </span><span class="kn">import</span> <span class="n">BinmapDataclass</span><span class="p">,</span> <span class="n">calculatedfield</span><span class="p">,</span> <span class="n">constant</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">binmap.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">signedchar</span><span class="p">,</span> <span class="n">unsignedchar</span><span class="p">,</span> <span class="n">unsignedshort</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Reading</span><span class="p">(</span><span class="n">BinmapDataclass</span><span class="p">,</span> <span class="n">byteorder</span><span class="o">=</span><span class="s2">"&lt;"</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">magic</span><span class="p">:</span> <span class="n">unsignedshort</span> <span class="o">=</span> <span class="n">constant</span><span class="p">(</span><span class="mh">0xBEEF</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">temp</span><span class="p">:</span> <span class="n">signedchar</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="gp">... </span>    <span class="n">hum</span><span class="p">:</span> <span class="n">unsignedchar</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="nf">chk</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="gp">... </span>        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">temp</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">hum</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
+<span class="gp">...</span>
+<span class="gp">... </span>    <span class="n">checksum</span><span class="p">:</span> <span class="n">unsignedchar</span> <span class="o">=</span> <span class="n">calculatedfield</span><span class="p">(</span><span class="n">chk</span><span class="p">)</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bytes</span><span class="p">(</span><span class="n">Reading</span><span class="p">(</span><span class="n">temp</span><span class="o">=-</span><span class="mi">20</span><span class="p">,</span> <span class="n">hum</span><span class="o">=</span><span class="mi">15</span><span class="p">))</span>
+<span class="go">b'\xef\xbe\xec\x0f\xfb'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">Reading</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\xef\xbe\xec\x0f\xfb</span><span class="s2">"</span><span class="p">)</span>
+<span class="go">Reading(magic=48879, temp=-20, hum=15, checksum=251)</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="#binmap.BinmapDataclass" title="binmap.BinmapDataclass"><code class="xref py py-class docutils literal notranslate"><span class="pre">BinmapDataclass</span></code></a> describes the rules a record class follows.</p>
+<p>Field functions set up fields that need more than a default value:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#binmap.constant" title="binmap.constant"><code class="xref py py-func docutils literal notranslate"><span class="pre">constant()</span></code></a>: a fixed value, checked when parsing.</p></li>
+<li><p><a class="reference internal" href="#binmap.padding" title="binmap.padding"><code class="xref py py-func docutils literal notranslate"><span class="pre">padding()</span></code></a>: unused bytes, packed as zeros and skipped when parsing.</p></li>
+<li><p><a class="reference internal" href="#binmap.autolength" title="binmap.autolength"><code class="xref py py-func docutils literal notranslate"><span class="pre">autolength()</span></code></a>: the size of the record in bytes, plus an optional offset.</p></li>
+<li><p><a class="reference internal" href="#binmap.stringfield" title="binmap.stringfield"><code class="xref py py-func docutils literal notranslate"><span class="pre">stringfield()</span></code></a>: the size in bytes of a <code class="docutils literal notranslate"><span class="pre">string</span></code> or <code class="docutils literal notranslate"><span class="pre">pascalstring</span></code>
+field. Their values are <code class="docutils literal notranslate"><span class="pre">bytes</span></code>.</p></li>
+<li><p><a class="reference internal" href="#binmap.enumfield" title="binmap.enumfield"><code class="xref py py-func docutils literal notranslate"><span class="pre">enumfield()</span></code></a>: a value from an <code class="xref py py-class docutils literal notranslate"><span class="pre">IntEnum</span></code> or
+<code class="xref py py-class docutils literal notranslate"><span class="pre">IntFlag</span></code>.</p></li>
+<li><p><a class="reference internal" href="#binmap.calculatedfield" title="binmap.calculatedfield"><code class="xref py py-func docutils literal notranslate"><span class="pre">calculatedfield()</span></code></a>: a value computed by a method, such as a checksum.</p></li>
+</ul>
+<p><code class="xref py py-mod docutils literal notranslate"><span class="pre">binmap.types</span></code> has one type per struct format character (<code class="docutils literal notranslate"><span class="pre">unsignedchar</span></code>,
+<code class="docutils literal notranslate"><span class="pre">short</span></code>, <code class="docutils literal notranslate"><span class="pre">double</span></code>, <code class="docutils literal notranslate"><span class="pre">string</span></code>…), and <code class="xref py py-mod docutils literal notranslate"><span class="pre">binmap.st</span></code> has single-letter
+names for them (<code class="docutils literal notranslate"><span class="pre">st.B</span></code>, <code class="docutils literal notranslate"><span class="pre">st.h</span></code>, <code class="docutils literal notranslate"><span class="pre">st.d</span></code>, <code class="docutils literal notranslate"><span class="pre">st.s</span></code>…). Plain <code class="docutils literal notranslate"><span class="pre">int</span></code>,
+<code class="docutils literal notranslate"><span class="pre">float</span></code> and <code class="docutils literal notranslate"><span class="pre">bool</span></code> work too, and so does <code class="docutils literal notranslate"><span class="pre">bytes</span></code> with a
+<a class="reference internal" href="#binmap.stringfield" title="binmap.stringfield"><code class="xref py py-func docutils literal notranslate"><span class="pre">stringfield()</span></code></a>.</p>
+<p>Every exception binmap raises is a <a class="reference internal" href="#binmap.BinmapError" title="binmap.BinmapError"><code class="xref py py-class docutils literal notranslate"><span class="pre">BinmapError</span></code></a>:
+<a class="reference internal" href="#binmap.BinmapValueError" title="binmap.BinmapValueError"><code class="xref py py-class docutils literal notranslate"><span class="pre">BinmapValueError</span></code></a> (also a <code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code>), <a class="reference internal" href="#binmap.BinmapTypeError" title="binmap.BinmapTypeError"><code class="xref py py-class docutils literal notranslate"><span class="pre">BinmapTypeError</span></code></a>
+(also a <code class="xref py py-class docutils literal notranslate"><span class="pre">TypeError</span></code>) or <a class="reference internal" href="#binmap.BinmapAttributeError" title="binmap.BinmapAttributeError"><code class="xref py py-class docutils literal notranslate"><span class="pre">BinmapAttributeError</span></code></a> (also an
+<code class="xref py py-class docutils literal notranslate"><span class="pre">AttributeError</span></code>).</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="binmap.AutolengthField">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">binmap.</span></span><span class="sig-name descname"><span class="pre">AutolengthField</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#binmap.AutolengthField" title="Link to this definition"></a></dt>
@@ -142,7 +186,66 @@ autolength, calculated) or read (padding). Also an <code class="xref py py-class
 <dt class="sig sig-object py" id="binmap.BinmapDataclass">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">binmap.</span></span><span class="sig-name descname"><span class="pre">BinmapDataclass</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">_BinmapDataclass__binarydata</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dataclasses.InitVar</span><span class="p"><span class="pre">[</span></span><span class="pre">bytes</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">b''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#binmap.BinmapDataclass" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>Dataclass that does the converting to and from binary data</p>
+<p>Base class for binary records. Every subclass is a dataclass whose fields
+are packed with <code class="xref py py-mod docutils literal notranslate"><span class="pre">struct</span></code>.</p>
+<ul>
+<li><p>Subclassing makes the class a dataclass, so don’t add <code class="docutils literal notranslate"><span class="pre">&#64;dataclass</span></code>.</p></li>
+<li><p>Give every field a default: <code class="docutils literal notranslate"><span class="pre">=</span> <span class="pre">0</span></code>, or one of the field functions
+(<a class="reference internal" href="#binmap.constant" title="binmap.constant"><code class="xref py py-func docutils literal notranslate"><span class="pre">constant()</span></code></a>, <a class="reference internal" href="#binmap.padding" title="binmap.padding"><code class="xref py py-func docutils literal notranslate"><span class="pre">padding()</span></code></a>, <a class="reference internal" href="#binmap.autolength" title="binmap.autolength"><code class="xref py py-func docutils literal notranslate"><span class="pre">autolength()</span></code></a>,
+<a class="reference internal" href="#binmap.stringfield" title="binmap.stringfield"><code class="xref py py-func docutils literal notranslate"><span class="pre">stringfield()</span></code></a>, <a class="reference internal" href="#binmap.enumfield" title="binmap.enumfield"><code class="xref py py-func docutils literal notranslate"><span class="pre">enumfield()</span></code></a>, <a class="reference internal" href="#binmap.calculatedfield" title="binmap.calculatedfield"><code class="xref py py-func docutils literal notranslate"><span class="pre">calculatedfield()</span></code></a>).</p></li>
+<li><p>Declaration order is wire order, and inherited fields come first. No
+alignment padding is added, except with <code class="docutils literal notranslate"><span class="pre">byteorder=&quot;&#64;&quot;</span></code>.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">byteorder</span></code> class keyword sets the byte order:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;&gt;&quot;</span></code> (the default) or <code class="docutils literal notranslate"><span class="pre">&quot;!&quot;</span></code>: big-endian, standard sizes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;&lt;&quot;</span></code>: little-endian, standard sizes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;=&quot;</span></code>: native order, standard sizes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;&#64;&quot;</span></code>: native order, sizes and alignment, like C structs.</p></li>
+</ul>
+<p><code class="xref py py-mod docutils literal notranslate"><span class="pre">struct</span></code> itself defaults to <code class="docutils literal notranslate"><span class="pre">&quot;&#64;&quot;</span></code>, so give <code class="docutils literal notranslate"><span class="pre">byteorder</span></code> when you
+port a struct format string.</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bytes(obj)</span></code> packs a record. <code class="docutils literal notranslate"><span class="pre">Cls(data)</span></code> parses <code class="docutils literal notranslate"><span class="pre">bytes</span></code>,
+<code class="docutils literal notranslate"><span class="pre">bytearray</span></code> or <code class="docutils literal notranslate"><span class="pre">memoryview</span></code> into a new instance; the data is the only
+positional argument, so set fields with keyword arguments.
+<code class="docutils literal notranslate"><span class="pre">obj.frombytes(data)</span></code> parses into an existing instance. The data must
+be exactly the size of the record, <code class="docutils literal notranslate"><span class="pre">len(bytes(Cls()))</span></code>.</p></li>
+<li><p>Values are checked when they’re assigned: in the constructor, by
+assignment and while parsing. A value that can’t be packed raises
+<a class="reference internal" href="#binmap.BinmapTypeError" title="binmap.BinmapTypeError"><code class="xref py py-class docutils literal notranslate"><span class="pre">BinmapTypeError</span></code></a> or <a class="reference internal" href="#binmap.BinmapValueError" title="binmap.BinmapValueError"><code class="xref py py-class docutils literal notranslate"><span class="pre">BinmapValueError</span></code></a> at once, and the
+field keeps its old value.</p></li>
+<li><p>Only fields can be assigned. Any other name raises
+<a class="reference internal" href="#binmap.BinmapAttributeError" title="binmap.BinmapAttributeError"><code class="xref py py-class docutils literal notranslate"><span class="pre">BinmapAttributeError</span></code></a>, so a typo can’t silently add an attribute.</p></li>
+<li><p>Instances are ordinary dataclasses: <code class="docutils literal notranslate"><span class="pre">repr</span></code>, <code class="docutils literal notranslate"><span class="pre">==</span></code>,
+<code class="xref py py-func docutils literal notranslate"><span class="pre">dataclasses.asdict()</span></code>, <code class="xref py py-func docutils literal notranslate"><span class="pre">astuple()</span></code>,
+<code class="xref py py-func docutils literal notranslate"><span class="pre">replace()</span></code>, <code class="xref py py-mod docutils literal notranslate"><span class="pre">copy</span></code> and <code class="xref py py-mod docutils literal notranslate"><span class="pre">pickle</span></code> work. Padding
+is left out, since it holds no value.</p></li>
+</ul>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">binmap</span><span class="w"> </span><span class="kn">import</span> <span class="n">BinmapDataclass</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">binmap.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">unsignedchar</span><span class="p">,</span> <span class="n">unsignedshort</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Header</span><span class="p">(</span><span class="n">BinmapDataclass</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="n">version</span><span class="p">:</span> <span class="n">unsignedchar</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="gp">... </span>    <span class="n">length</span><span class="p">:</span> <span class="n">unsignedshort</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="gp">...</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bytes</span><span class="p">(</span><span class="n">Header</span><span class="p">(</span><span class="n">length</span><span class="o">=</span><span class="mi">513</span><span class="p">))</span>
+<span class="go">b'\x01\x02\x01'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">header</span> <span class="o">=</span> <span class="n">Header</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\x02\x00\x10</span><span class="s2">"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">header</span>
+<span class="go">Header(version=2, length=16)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">header</span><span class="o">.</span><span class="n">length</span> <span class="o">=</span> <span class="s2">"16"</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="c">...</span>
+<span class="gr">binmap.BinmapTypeError</span>: <span class="n">length needs an int, got str</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">header</span><span class="o">.</span><span class="n">size</span> <span class="o">=</span> <span class="mi">16</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="c">...</span>
+<span class="gr">binmap.BinmapAttributeError</span>: <span class="n">Header has no field 'size'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">header</span><span class="o">.</span><span class="n">frombytes</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\x02\x00</span><span class="s2">"</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="c">...</span>
+<span class="gr">binmap.BinmapValueError</span>: <span class="n">Header needs 3 bytes of data, got 2</span>
+</pre></div>
+</div>
 <dl class="py method">
 <dt class="sig sig-object py" id="binmap.BinmapDataclass._check_value">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">_check_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#binmap.BinmapDataclass._check_value" title="Link to this definition"></a></dt>
