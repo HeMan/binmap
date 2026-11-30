@@ -40,6 +40,7 @@ messages, and `repr` output.
 | `skills/binmap/SKILL.md` | An [Agent Skill](https://agentskills.io/specification) that teaches *users'* AI assistants to use binmap (this file is for working *on* binmap). `npx skills add HeMan/binmap` installs it from the `skills/` folder. |
 | `tests/test_readme.py` | Runs every `>>>` example in `README.rst` as a doctest. |
 | `tests/test_skill.py` | Runs every `python` block in `SKILL.md` on its own, checks the frontmatter against the Agent Skills specification, and checks that every type, field function and exception is documented. |
+| `tests/test_docstrings.py` | Runs every `>>>` example in the docstrings of `binmap`, `binmap.types` and `binmap.st` as a doctest, and checks that the module and `BinmapDataclass` have examples. |
 | `tests/test_packaging.py` | Checks that `setup.py` packages only `binmap` (and its subpackages) and ships `py.typed`. Skipped without setuptools. |
 | `tests/typecheck/check_usage.py` | Everyday user code that mypy and pyright must accept without errors (CI checks it). `tests/test_typecheck.py` runs it, so it must also work at runtime. |
 | `docs/source/` | Sphinx docs. `index.rst` includes `README.rst`; `binmap.rst` autodocs the package. `conf.py` reads the version from `setup.py`. |
@@ -363,6 +364,13 @@ not what `__init_subclass__` does at runtime. Keep these in place:
     copy them into type-checked code.
   - Agents load the whole file when the skill is used, so keep it under 500 lines
     (the specification's advice).
+- **Docstring examples are tests as well.** The `binmap` module docstring and
+  `BinmapDataclass`'s are what `help()`, editors and AI assistants without the skill
+  show, so keep them in step with the README and the skill.
+  - `tests/test_docstrings.py` runs each docstring's examples in an empty namespace,
+    so every docstring with examples must include its own imports.
+  - Show only errors whose messages are binmap's own. `struct`'s range messages differ
+    on 3.11, so a doctest of one fails somewhere in the CI matrix.
 
 ## Code style
 
