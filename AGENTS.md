@@ -38,12 +38,14 @@ messages, and `repr` output.
 | `binmap/py.typed` | PEP 561 marker: tells type checkers to use binmap's annotations. Shipped via `package_data` in `setup.py`. |
 | `tests/test_binmap.py` | Tests for the library. |
 | `skills/binmap/SKILL.md` | An [Agent Skill](https://agentskills.io/specification) that teaches *users'* AI assistants to use binmap (this file is for working *on* binmap). `npx skills add HeMan/binmap` installs it from the `skills/` folder. |
+| `CHANGELOG.rst` | What changed in each release, and how to upgrade. Also a page in the docs. |
 | `tests/test_readme.py` | Runs every `>>>` example in `README.rst` as a doctest. |
 | `tests/test_skill.py` | Runs every `python` block in `SKILL.md` on its own, checks the frontmatter against the Agent Skills specification, and checks that every type, field function and exception is documented. |
 | `tests/test_docstrings.py` | Runs every `>>>` example in the docstrings of `binmap`, `binmap.types` and `binmap.st` as a doctest, and checks that the module and `BinmapDataclass` have examples. |
+| `tests/test_changelog.py` | Runs the `>>>` examples in `CHANGELOG.rst`, and checks that its newest entry matches the version in `setup.py`. |
 | `tests/test_packaging.py` | Checks that `setup.py` packages only `binmap` (and its subpackages) and ships `py.typed`. Skipped without setuptools. |
 | `tests/typecheck/check_usage.py` | Everyday user code that mypy and pyright must accept without errors (CI checks it). `tests/test_typecheck.py` runs it, so it must also work at runtime. |
-| `docs/source/` | Sphinx docs. `index.rst` includes `README.rst`; `binmap.rst` autodocs the package. `conf.py` reads the version from `setup.py`. |
+| `docs/source/` | Sphinx docs. `index.rst` includes `README.rst`, whose title is the landing page's title; `binmap.rst` autodocs the package; `changelog.rst` includes `CHANGELOG.rst`. `conf.py` reads the version from `setup.py`. |
 | `.readthedocs.yml` | Read the Docs build: the main docs site for `master` (latest) and release tags (stable). |
 | `setup.py` | setuptools packaging. There is no `pyproject.toml`. `find_packages(include=["binmap", "binmap.*"])` keeps `tests/` out of the installed packages. |
 | `requirements-dev.txt`, `requirements-doc.txt` | Dev and docs tools. Nothing is pinned, and there is no lockfile. |
@@ -435,6 +437,20 @@ These are current bugs or debt, not intended behaviour. Fix them only when asked
     deleted. Branch builds show the branch name next to the version (`DOCS_BRANCH`).
   - Never edit `gh-pages` by hand; the workflow regenerates its index page.
 - Dependabot opens weekly PRs that bump GitHub Actions versions.
+- **Every user-visible change gets an entry in `CHANGELOG.rst`**, in the same PR.
+  - Add it under the newest heading, `X.Y.Z (unreleased)`. If the newest entry has
+    been released, add a new `X.Y.Z (unreleased)` section above it, with the version
+    the next release will get (patch, minor or major).
+  - Changes that can break existing code go under *Upgrading from ...* and say what
+    to do instead. The rest go under *Added* or *Fixed*.
+  - GitHub renders the file as well as Sphinx, so don't use Sphinx roles such as
+    `:class:`. Use double backticks for code.
+  - `tests/test_changelog.py` runs its `>>>` examples in an empty namespace, so they
+    include their own imports. It also checks the newest entry against `setup.py`:
+    an unreleased entry must be newer, a released one equal.
+  - On a release, bump2version replaces `(unreleased)` with the date
+    (`.bumpversion.cfg`). It refuses to bump if the changelog has no unreleased
+    entry, and the tests fail if the entry's version doesn't match the bump.
 - **Releases are maintainer-only.** Agents must not bump versions, create tags or push
   tags.
   - The version lives in `setup.py` and `.bumpversion.cfg`. There is no `__version__`.

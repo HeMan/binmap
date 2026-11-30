@@ -1,8 +1,19 @@
-Dataclass for go to and from binary data
+binmap
+======
 
+Declare binary record layouts, such as network packets, file headers and device
+protocols, as Python dataclasses. Each field's type hint chooses its binary
+format, ``bytes(obj)`` packs a record and ``Cls(data)`` parses one. binmap is
+built on the standard library's ``struct`` module and has no dependencies.
 
-It follows dataclass pattern with typehinting as the binary format.
-Temperature with one unsigned byte:
+Install it with ``pip install binmap``. It needs Python 3.11 or newer.
+
+Upgrading from 1.x? binmap 2.0 checks values as soon as they're assigned and
+raises its own exceptions. See
+`Upgrading from 1.2.1 <https://binmap.readthedocs.io/en/latest/changelog.html#upgrading-from-1-2-1>`_
+in the changelog.
+
+A temperature stored in one unsigned byte:
 
 .. code-block:: python
 
