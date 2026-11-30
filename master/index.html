@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome to Binmap’s documentation! &mdash; Binmap 1.2.1 (master branch) documentation</title>
+  <title>binmap &mdash; Binmap 1.2.1 (master branch) documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
@@ -44,6 +44,7 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="binmap.html">binmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a></li>
 </ul>
 
         </div>
@@ -60,7 +61,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Welcome to Binmap’s documentation!</li>
+      <li class="breadcrumb-item active">binmap</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -70,11 +71,18 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="welcome-to-binmap-s-documentation">
-<h1>Welcome to Binmap’s documentation!<a class="headerlink" href="#welcome-to-binmap-s-documentation" title="Link to this heading"></a></h1>
-<p>Dataclass for go to and from binary data</p>
-<p>It follows dataclass pattern with typehinting as the binary format.
-Temperature with one unsigned byte:</p>
+  <section id="binmap">
+<h1>binmap<a class="headerlink" href="#binmap" title="Link to this heading"></a></h1>
+<p>Declare binary record layouts, such as network packets, file headers and device
+protocols, as Python dataclasses. Each field’s type hint chooses its binary
+format, <code class="docutils literal notranslate"><span class="pre">bytes(obj)</span></code> packs a record and <code class="docutils literal notranslate"><span class="pre">Cls(data)</span></code> parses one. binmap is
+built on the standard library’s <code class="docutils literal notranslate"><span class="pre">struct</span></code> module and has no dependencies.</p>
+<p>Install it with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">binmap</span></code>. It needs Python 3.11 or newer.</p>
+<p>Upgrading from 1.x? binmap 2.0 checks values as soon as they’re assigned and
+raises its own exceptions. See
+<a class="reference external" href="https://binmap.readthedocs.io/en/latest/changelog.html#upgrading-from-1-2-1">Upgrading from 1.2.1</a>
+in the changelog.</p>
+<p>A temperature stored in one unsigned byte:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Temperature</span><span class="p">(</span><span class="n">BinmapDataclass</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="n">temp</span><span class="p">:</span> <span class="n">unsignedchar</span> <span class="o">=</span> <span class="mi">0</span>
 <span class="gp">...</span>
@@ -354,6 +362,10 @@ Claude Code).</p>
 <li class="toctree-l2"><a class="reference internal" href="binmap.html#binmap.enumfield"><code class="docutils literal notranslate"><span class="pre">enumfield()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="binmap.html#binmap.padding"><code class="docutils literal notranslate"><span class="pre">padding()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="binmap.html#binmap.stringfield"><code class="docutils literal notranslate"><span class="pre">stringfield()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="changelog.html">Changelog</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="changelog.html#unreleased">2.0.0 (unreleased)</a></li>
 </ul>
 </li>
 </ul>
