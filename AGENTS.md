@@ -50,7 +50,7 @@ messages, and `repr` output.
 | `.python-version` | Pins the local dev environment to Python 3.14 for uv. It's not 3.15 because bump2version doesn't run there. |
 | `tox.ini` | Holds the flake8 and isort config as well as a tox env. |
 | `.bumpversion.cfg` | bump2version config. The version lives here and in `setup.py`. |
-| `.github/workflows/` | `pythonpackage.yml` (CI), `pythondist.yml` (publish to PyPI on tag), `docs.yml` (build docs and publish each branch to GitHub Pages). |
+| `.github/workflows/` | `pythonpackage.yml` (CI), `pythondist.yml` (release on a `v*` tag: test, build, publish to PyPI, create the GitHub release), `docs.yml` (build docs and publish each branch to GitHub Pages). |
 | `.github/scripts/gh-pages.sh` | Publishes or removes one branch's docs on the `gh-pages` branch and regenerates its index page. Used by `docs.yml`. |
 
 ## Setup and commands
@@ -442,6 +442,14 @@ These are current bugs or debt, not intended behaviour. Fix them only when asked
     `Bump version: X → Y` and tags `vX.Y.Z`. It works on the pinned 3.14, with a
     `DeprecationWarning`. bump2version is unmaintained and does not run on Python 3.15+,
     which is why the pin isn't 3.15.
-  - **Pushing any tag** triggers `pythondist.yml`, which builds an sdist only
-    (`python setup.py sdist`, with setup-python rather than uv) and uploads it to PyPI
-    using the `pypi` repo secret.
+  - **Pushing a `v*` tag** triggers `pythondist.yml`. It uses setup-python rather than
+    uv. Three jobs run in order, and each runs only if the previous one succeeded:
+    1. `build`: runs pytest, then builds the sdist and the wheel with `python -m build`.
+       `build` installs the latest setuptools in an isolated environment, which
+       `license_expression` needs (setuptools 77 or newer).
+    2. `publish`: uploads them to PyPI with Trusted Publishing, in the `pypi`
+       environment. There's no API token. PyPI must list a GitHub publisher for this
+       repository, workflow `pythondist.yml` and environment `pypi`, or the upload is
+       refused.
+    3. `github-release`: creates the GitHub release for the tag, with the dist files,
+       a link to the changelog and the PRs merged since the previous `v*` tag.
